@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ProjectShell } from "@/components/ProjectShell";
 import { LegalLinks } from "@/components/LegalPage";
-import { cfg, projectUrl, requireProject, sessionEmail, where } from "@/lib/context";
+import { projectUrl, requireProject, sessionEmail, where } from "@/lib/context";
 import { controlDb, getEnv } from "@/lib/d1";
-import { getStaffRole, listMembers, projectsOfEmail } from "@/lib/control";
+import { listMembers, projectsOfEmail } from "@/lib/control";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as O from "@/lib/onboarding";
@@ -32,7 +32,8 @@ export default async function Home() {
   }
   const env = await getEnv();
   const db = controlDb(env);
-  const [mine, staff] = await Promise.all([projectsOfEmail(db, email), getStaffRole(db, email, cfg().initialAdmin)]);
+  // ไม่มีลิงก์ไปหลังบ้านในหน้าเว็บ ทีมงานเข้า /platform โดยตรง (สิทธิ์ตรวจที่หน้านั้นเหมือนเดิม)
+  const mine = await projectsOfEmail(db, email);
   return (
     <main className="mx-auto max-w-2xl p-6">
       <h1 className="mb-1 text-2xl font-bold">โครงการของคุณ</h1>
@@ -48,7 +49,6 @@ export default async function Home() {
           </li>
         ))}
       </ul>
-      {staff && <p className="mt-8"><Link href="/platform" className="font-semibold text-brand-700 underline">Back office ทีม PlanBaan</Link></p>}
     </main>
   );
 }
