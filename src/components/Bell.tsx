@@ -27,12 +27,12 @@ export function Bell({ active, size = 22 }: { active?: boolean; size?: number })
   const label = n && n.count ? `แจ้งเตือน ${n.count} รายการ` : "แจ้งเตือน";
   return (
     <Link href="/notifications" aria-label={label} aria-current={active ? "page" : undefined}
-      className={`relative flex h-11 w-11 items-center justify-center rounded-lg ${active ? "bg-brand-100 text-brand-800" : "text-slate-700 hover:bg-slate-100"}`}>
+      className={`relative flex h-11 w-11 items-center justify-center rounded-md md:h-10 md:w-10 ${active ? "bg-brand-50 text-brand-600" : "text-black/[.88] hover:bg-black/[.04]"}`}>
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
       {!!n?.count && (
-        <span aria-hidden="true" className={`absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-bold text-white ${n.urgent ? "bg-red-600" : "bg-amber-500"}`}>{n.count > 99 ? "99+" : n.count}</span>
+        <span aria-hidden="true" className={`absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-medium shadow-[0_0_0_1px_#fff] ${n.urgent ? "bg-[#ff4d4f] text-white" : "bg-[#faad14] text-black/[.88]"}`}>{n.count > 99 ? "99+" : n.count}</span>
       )}
     </Link>
   );

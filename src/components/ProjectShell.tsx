@@ -83,19 +83,19 @@ function navGroups(ctx: ProjectCtx, b: { leads: number; build: number }): NavGro
 
 function Badge({ n }: { n?: number }) {
   if (!n) return null;
-  return <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-red-100 px-1.5 text-xs font-bold text-red-800">{n > 99 ? "99+" : n}<span className="sr-only"> รายการที่ต้องตาม</span></span>;
+  return <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ff4d4f] px-1.5 text-xs font-medium text-white">{n > 99 ? "99+" : n}<span className="sr-only"> รายการที่ต้องตาม</span></span>;
 }
 
 function NavList({ groups, active, big }: { groups: NavGroup[]; active: string; big?: boolean }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {groups.map((g, i) => (
-        <div key={i} className="flex flex-col gap-0.5">
-          {g.title && <div className="px-3 pb-1 text-xs font-semibold text-slate-500">{g.title}</div>}
+        <div key={i} className="flex flex-col gap-1">
+          {g.title && <div className="px-4 pb-0.5 pt-1 text-xs text-slate-600">{g.title}</div>}
           {g.items.map((n) => (
             <Link key={n.href} href={n.href} aria-current={active === n.href ? "page" : undefined}
-              className={`flex items-center gap-2.5 rounded-lg px-3 font-medium ${big ? "min-h-12 text-[15px]" : "min-h-11 text-sm"} ${active === n.href ? "bg-brand-100 font-semibold text-brand-800" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"}`}>
-              <Icon name={n.icon} size={big ? 20 : 18} />
+              className={`flex items-center gap-2.5 rounded-lg px-4 ${big ? "min-h-12 text-[15px]" : "min-h-10 text-sm"} ${active === n.href ? "bg-brand-50 font-medium text-brand-600" : "text-black/[.88] hover:bg-black/[.04]"}`}>
+              <Icon name={n.icon} size={big ? 20 : 16} />
               <span className="flex-1">{n.label}</span>
               <Badge n={n.badge} />
             </Link>
@@ -117,6 +117,7 @@ export async function ProjectShell({ ctx, active, children }: { ctx: ProjectCtx;
   const base = cfg().baseDomain;
   const switchHref = base ? `https://${base}/` : "/api/dev/project?slug=&next=/";
   const kindLabel = builder ? "รับสร้างบ้าน" : "โครงการจัดสรร";
+  const pageLabel = active === "/notifications" ? "แจ้งเตือน" : pick(active)?.label ?? "";
   const logout = async () => { "use server"; await signOut({ redirectTo: "/login" }); };
   const account = (
     <div className="flex flex-col gap-2">
@@ -132,7 +133,7 @@ export async function ProjectShell({ ctx, active, children }: { ctx: ProjectCtx;
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="pb-app flex min-h-screen flex-col">
       {ctx.access.via === "support" && (
         <div role="status" className="bg-ops-900 px-4 py-2 text-sm text-white">
           <span className="font-semibold text-ops-mint">ทีม PlanBaan</span> คุณเข้าโครงการนี้ในฐานะทีมช่วยเหลือ ({ctx.access.supportCanEdit ? "แก้ไขได้" : "ดูอย่างเดียว"}) สิทธิ์หมดอายุ{" "}
@@ -144,10 +145,10 @@ export async function ProjectShell({ ctx, active, children }: { ctx: ProjectCtx;
       <SubmitGuard />
 
       {/* มือถือ: หัวหน้าเล็ก */}
-      <header className="relative flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5 md:hidden">
+      <header className="relative flex h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white pl-4 pr-2 md:hidden">
         <div className="min-w-0">
-          <div className="text-xs font-bold text-brand-600">PlanBaan แผนบ้าน</div>
-          <div className="truncate text-base font-bold">{ctx.project.name}</div>
+          <div className="truncate text-xs text-slate-600">{ctx.project.name}</div>
+          <div className="truncate text-[17px] font-semibold leading-tight">{pageLabel || "PlanBaan"}</div>
         </div>
         {foreman ? (
           <div className="flex shrink-0 items-center gap-1">
@@ -174,23 +175,32 @@ export async function ProjectShell({ ctx, active, children }: { ctx: ProjectCtx;
 
       <div className="flex flex-1">
         {/* คอม: แถบเมนูซ้าย */}
-        <aside className="hidden w-60 shrink-0 flex-col gap-5 border-r border-slate-200 bg-white px-3 py-5 md:flex">
-          <div className="flex flex-col gap-1 px-2">
-            <div className="text-[13px] font-bold text-brand-600">PlanBaan แผนบ้าน</div>
-            <div className="text-lg font-bold leading-snug">{ctx.project.name}</div>
-            <div className="text-[13px] text-slate-600">{kindLabel}{ctx.project.province ? ` · ${ctx.project.province}` : ""}</div>
+        <aside className="hidden w-[220px] shrink-0 flex-col border-r border-slate-200 bg-white md:flex">
+          <Link href="/" className="flex h-16 items-center gap-2.5 px-6 text-base font-semibold text-black/[.88]">
+            <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-md bg-brand-600 text-white"><Icon name="home" size={16} /></span>PlanBaan
+          </Link>
+          <div className="px-6 pb-3">
+            <div className="font-semibold leading-snug">{ctx.project.name}</div>
+            <div className="text-xs text-slate-600">{kindLabel}{ctx.project.province ? ` · ${ctx.project.province}` : ""}</div>
           </div>
-          <nav aria-label="เมนูหลัก"><NavList groups={groups} active={active} /></nav>
-          <div className="mt-auto border-t border-slate-200 px-2 pt-4">{account}</div>
+          <nav aria-label="เมนูหลัก" className="px-2"><NavList groups={groups} active={active} /></nav>
+          <div className="mt-auto border-t border-slate-200 px-4 py-4">{account}</div>
         </aside>
 
-        <main className={`min-w-0 flex-1 p-4 md:p-7 md:pt-4 ${foreman ? "" : "pb-28 md:pb-7"}`}>
-          <div className="mb-3 hidden items-center justify-end gap-2 md:flex">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="hidden h-16 items-center gap-4 border-b border-slate-200 bg-white px-6 md:flex">
+            <nav aria-label="ตำแหน่งหน้า" className="min-w-0 flex-1 truncate text-slate-600">
+              <Link href="/" className="text-slate-600 hover:text-brand-600">{ctx.project.name}</Link>
+              {pageLabel && active !== "/" && <> <span aria-hidden="true">/</span> <span className="text-black/[.88]">{pageLabel}</span></>}
+            </nav>
             {!foreman && <div className="w-80"><SearchBox /></div>}
             <Bell active={active === "/notifications"} />
-          </div>
-          {children}
-        </main>
+            <span aria-hidden="true" title={ctx.email} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold uppercase text-white">{ctx.email.slice(0, 1)}</span>
+          </header>
+          <main className={`min-w-0 flex-1 p-3 md:p-6 ${foreman ? "" : "pb-28 md:pb-6"}`}>
+            {children}
+          </main>
+        </div>
       </div>
 
       {/* มือถือ: แถบปุ่มล่าง + เมนูทั้งหมด */}
@@ -198,14 +208,14 @@ export async function ProjectShell({ ctx, active, children }: { ctx: ProjectCtx;
         <nav aria-label="เมนูหลัก" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-200 bg-white px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
           {tabs.map((n) => (
             <Link key={n.href} href={n.href} aria-current={active === n.href ? "page" : undefined}
-              className={`relative flex min-h-[60px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${active === n.href ? "font-bold text-brand-700" : "font-medium text-slate-600"}`}>
+              className={`relative flex min-h-[60px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${active === n.href ? "font-semibold text-brand-600" : "text-slate-600"}`}>
               <Icon name={n.icon} size={22} />
               <span>{n.label}</span>
-              {!!n.badge && <span className="absolute left-1/2 top-1.5 ml-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">{n.badge > 99 ? "99+" : n.badge}</span>}
+              {!!n.badge && <span className="absolute left-1/2 top-1.5 ml-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#ff4d4f] px-1 text-[11px] font-medium text-white">{n.badge > 99 ? "99+" : n.badge}</span>}
             </Link>
           ))}
           <details className="group flex flex-1">
-            <summary className="flex min-h-[60px] flex-1 cursor-pointer list-none flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-600 [&::-webkit-details-marker]:hidden group-open:font-bold group-open:text-brand-700">
+            <summary className="flex min-h-[60px] flex-1 cursor-pointer list-none flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-600 [&::-webkit-details-marker]:hidden group-open:font-semibold group-open:text-brand-600">
               <span className="group-open:hidden"><Icon name="menu" size={22} /></span>
               <span className="hidden group-open:block"><Icon name="close" size={22} /></span>
               <span className="group-open:hidden">เมนู</span><span className="hidden group-open:inline">ปิดเมนู</span>
@@ -230,16 +240,16 @@ export async function ProjectShell({ ctx, active, children }: { ctx: ProjectCtx;
 /** ค้นหาลูกค้าจากทุกหน้า (ชื่อ เบอร์ หรือรหัสแปลง) → หน้าลูกค้า */
 function SearchBox({ autoFocus }: { autoFocus?: boolean }) {
   return (
-    <form action="/leads" role="search" className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-200">
+    <form action="/leads" role="search" className="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-slate-600 hover:border-brand-400 focus-within:border-brand-400 focus-within:shadow-[0_0_0_2px_rgba(5,145,255,0.1)]">
       <Icon name="search" />
-      <input name="q" type="search" required autoFocus={autoFocus} placeholder="ค้นหาลูกค้า ชื่อ เบอร์ หรือแปลง" aria-label="ค้นหาลูกค้า" className="min-h-10 w-full bg-transparent text-sm outline-none" />
+      <input name="q" type="search" required autoFocus={autoFocus} placeholder="ค้นหาลูกค้า ชื่อ เบอร์ หรือแปลง" aria-label="ค้นหาลูกค้า" className="h-10 w-full bg-transparent text-sm text-black/[.88] outline-none md:h-8" />
     </form>
   );
 }
 
 export function Notice({ error, msg }: { error?: string; msg?: string }) {
-  if (error) return <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p>;
-  if (msg) return <p role="status" className="mb-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">{msg}</p>;
+  if (error) return <p role="alert" className="mb-4 rounded-lg border border-[#ffccc7] bg-[#fff2f0] px-4 py-2.5 text-sm text-black/[.88]">{error}</p>;
+  if (msg) return <p role="status" className="mb-4 rounded-lg border border-[#b7eb8f] bg-[#f6ffed] px-4 py-2.5 text-sm text-black/[.88]">{msg}</p>;
   return null;
 }
 

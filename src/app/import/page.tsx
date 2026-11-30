@@ -64,7 +64,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
   await ctx.usage("page_view", { page: "import" });
   const tab = (t: string, label: string) => (
     <Link href={`/import?type=${t}`} aria-current={type === t ? "page" : undefined}
-      className={`flex min-h-11 items-center rounded-md px-4 font-semibold ${type === t ? "bg-slate-900 text-white" : "border border-slate-300 bg-white"}`}>{label}</Link>
+      className={`flex min-h-11 items-center rounded-md px-4 font-semibold ${type === t ? "bg-brand-600 text-white" : "border border-slate-300 bg-white"}`}>{label}</Link>
   );
   return (
     <ProjectShell ctx={ctx} active={type === "plots" ? "/plots" : "/leads"}>

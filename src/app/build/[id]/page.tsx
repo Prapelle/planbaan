@@ -281,7 +281,7 @@ export default async function BuildDetail({ params, searchParams }: { params: Pr
                           <label className="flex flex-col">กำหนดเสร็จ<input type="date" name="planned_end" defaultValue={String(x.planned_end)} className={input} /></label>
                           <label className="flex flex-col">งวดเงินจากลูกค้า<input name="pay" inputMode="decimal" defaultValue={Number(x.pay_amount) || ""} className={input} /></label>
                           <label className="flex flex-col">เบิกกู้ปลูกสร้าง<input name="draw" inputMode="decimal" defaultValue={Number(x.draw_amount) || ""} className={input} /></label>
-                          <button className="min-h-10 rounded-md bg-slate-900 px-3 font-semibold text-white">บันทึก</button>
+                          <button className="min-h-10 rounded-md bg-brand-600 px-3 font-semibold text-white">บันทึก</button>
                         </form>
                       </details>
                     )}
@@ -343,7 +343,7 @@ export default async function BuildDetail({ params, searchParams }: { params: Pr
                     <H name="build" value={id} /><H name="change" value={String(c.id)} />
                     <label className="flex flex-col">ลูกค้าตอบ<select name="decision" className={input}><option value="confirmed">ยืนยัน</option><option value="rejected">ไม่รับ</option></select></label>
                     <label className="flex flex-col">ยืนยันทางไหน (จำเป็น)<input name="note" placeholder="เช่น โทรคุยวันที่ 17 พ.ย. / ข้อความ LINE" className={`${input} w-64`} /></label>
-                    <button className="min-h-10 rounded-md bg-slate-900 px-3 font-semibold text-white">บันทึก</button>
+                    <button className="min-h-10 rounded-md bg-brand-600 px-3 font-semibold text-white">บันทึก</button>
                     <button name="cancel" value="1" className="min-h-10 rounded-md border border-red-300 px-3 text-red-700">ยกเลิกรายการ</button>
                   </form>
                 </details>

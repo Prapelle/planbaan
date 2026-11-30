@@ -30,7 +30,7 @@ export async function BackShell({ env, email, staffRole, active, children, alert
   const logout = async () => { "use server"; await signOut({ redirectTo: "/login" }); };
 
   return (
-    <div className="flex min-h-screen flex-col bg-ops-bg text-ops-ink md:flex-row">
+    <div className="flex min-h-screen flex-col bg-ops-bg font-ops text-base text-ops-ink md:flex-row">
       <SubmitGuard />
       <aside className="flex shrink-0 flex-col gap-5 bg-ops-900 px-3 py-4 text-ops-200 md:min-h-screen md:w-60 md:py-5">
         <div className="flex flex-wrap items-center justify-between gap-2 px-2">

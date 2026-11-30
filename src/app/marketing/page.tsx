@@ -245,7 +245,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
               <label className="flex flex-col gap-1">รายการ<input name="campaign" placeholder="เช่น ป้ายหน้าโครงการ" className={input} /></label>
               <label className="flex flex-col gap-1">จำนวนเงิน (บาท)<input name="amount" required inputMode="decimal" className={input} /></label>
             </div>
-            <button className="min-h-11 self-start rounded-md bg-slate-900 px-4 font-semibold text-white">บันทึก</button>
+            <button className="min-h-11 self-start rounded-md bg-brand-600 px-4 font-semibold text-white">บันทึก</button>
           </form>
         </div>
       )}

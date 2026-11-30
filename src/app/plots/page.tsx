@@ -135,8 +135,8 @@ export default async function PlotsPage({ searchParams }: { searchParams: Promis
       <Notice error={error} msg={msg} />
 
       <div role="tablist" aria-label="รูปแบบผัง" className="mb-3 flex gap-2 text-sm">
-        <Link role="tab" aria-selected={!mapView} href="/plots" className={`flex min-h-11 items-center rounded-md px-4 font-semibold ${!mapView ? "bg-slate-900 text-white" : "border border-slate-300 bg-white"}`}>แบบตาราง</Link>
-        <Link role="tab" aria-selected={mapView} href={MAP} className={`flex min-h-11 items-center rounded-md px-4 font-semibold ${mapView ? "bg-slate-900 text-white" : "border border-slate-300 bg-white"}`}>แบบรูปผัง</Link>
+        <Link role="tab" aria-selected={!mapView} href="/plots" className={`flex min-h-11 items-center rounded-md px-4 font-semibold ${!mapView ? "bg-brand-600 text-white" : "border border-slate-300 bg-white"}`}>แบบตาราง</Link>
+        <Link role="tab" aria-selected={mapView} href={MAP} className={`flex min-h-11 items-center rounded-md px-4 font-semibold ${mapView ? "bg-brand-600 text-white" : "border border-slate-300 bg-white"}`}>แบบรูปผัง</Link>
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2 text-sm">

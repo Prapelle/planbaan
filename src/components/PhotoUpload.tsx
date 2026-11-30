@@ -128,7 +128,7 @@ export function PhotoUpload({ action, projectId, buildId, stages, defaultStage }
         <label className="flex flex-col gap-1">คำอธิบาย (ถ้ามี)<input ref={cap} maxLength={200} placeholder="เช่น เทพื้นชั้นล่าง" className="min-h-11 rounded-md border border-slate-300 px-3" /></label>
       </div>
       <div className="flex flex-wrap gap-2">
-        <label className={`flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-md bg-slate-900 px-4 font-semibold text-white ${pending ? "opacity-60" : ""}`}>
+        <label className={`flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-md bg-brand-600 px-4 font-semibold text-white ${pending ? "opacity-60" : ""}`}>
           ถ่ายรูป
           <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={pending} onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
         </label>

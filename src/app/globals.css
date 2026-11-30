@@ -10,29 +10,45 @@
 @font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-display: swap; font-weight: 700; src: url(/fonts/ibm-plex-sans-thai-thai-700-normal.woff2) format('woff2'); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
 @font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-display: swap; font-weight: 700; src: url(/fonts/ibm-plex-sans-thai-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
+/* ฟอนต์ Noto Sans Thai (SIL OFL) สำหรับหน้าโครงการแบบ Ant Design (30/11/2026) — เก็บในเว็บเองที่ /fonts */
+@font-face { font-family: 'Noto Sans Thai'; font-style: normal; font-display: swap; font-weight: 400; src: url(/fonts/noto-sans-thai-thai-400-normal.woff2) format('woff2'); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Sans Thai'; font-style: normal; font-display: swap; font-weight: 400; src: url(/fonts/noto-sans-thai-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Noto Sans Thai'; font-style: normal; font-display: swap; font-weight: 500; src: url(/fonts/noto-sans-thai-thai-500-normal.woff2) format('woff2'); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Sans Thai'; font-style: normal; font-display: swap; font-weight: 500; src: url(/fonts/noto-sans-thai-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Noto Sans Thai'; font-style: normal; font-display: swap; font-weight: 600; src: url(/fonts/noto-sans-thai-thai-600-normal.woff2) format('woff2'); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Sans Thai'; font-style: normal; font-display: swap; font-weight: 600; src: url(/fonts/noto-sans-thai-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Noto Sans Thai'; font-style: normal; font-display: swap; font-weight: 700; src: url(/fonts/noto-sans-thai-thai-700-normal.woff2) format('woff2'); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Sans Thai'; font-style: normal; font-display: swap; font-weight: 700; src: url(/fonts/noto-sans-thai-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 /* ธีม (31/10/2026): โครงแบบ A + สีแบบ C — น้ำเงินเป็นสีหลัก, เทาอมฟ้า, ฟอนต์ IBM Plex Sans Thai
    เปลี่ยนสเกล slate ทั้งชุดให้เป็นเทาอมฟ้า (ทุกหน้าที่ใช้ slate เปลี่ยนตามอัตโนมัติ) และเพิ่มสี brand */
+/* ธีมหน้าโครงการแบบ Ant Design (30/11/2026): สีหลัก #1677ff, เทากลางของ antd, ฟอนต์ Noto Sans Thai
+   เปลี่ยนสเกล slate และ brand ทั้งชุด ทุกหน้าที่ใช้ slate/brand เปลี่ยนตามอัตโนมัติ
+   (ตัวหนังสือรอง slate-600 = #595959 = colorTextSecondary ของ antd ผ่านความคมชัด 4.5:1) */
 @theme {
-  --font-sans: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
-  --color-slate-50: #F4F7FD;
-  --color-slate-100: #EDF1F8;
-  --color-slate-200: #E2E8F4;
-  --color-slate-300: #CBD5E6;
-  --color-slate-400: #8693AE;
-  --color-slate-500: #56627F;
-  --color-slate-600: #4A5878;
-  --color-slate-700: #34405C;
-  --color-slate-800: #1F2A44;
-  --color-slate-900: #111B33;
-  --color-brand-50: #EEF4FF;
-  --color-brand-100: #E0E9FF;
-  --color-brand-200: #C9D8FB;
-  --color-brand-300: #A3BDF8;
-  --color-brand-500: #3B76F0;
-  --color-brand-600: #2563EB;
-  --color-brand-700: #1D4ED8;
-  --color-brand-800: #1E3A8A;
-  /* หลังบ้าน (ทีม PlanBaan): กรมท่า + เขียวมิ้นต์ — แบบ A ที่เลือก 18/11/2026 */
+  --font-sans: "Noto Sans Thai", -apple-system, "Segoe UI", Roboto, ui-sans-serif, system-ui, sans-serif;
+  --font-ops: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --color-slate-50: #FAFAFA;
+  --color-slate-100: #F5F5F5;
+  --color-slate-200: #F0F0F0;
+  --color-slate-300: #D9D9D9;
+  --color-slate-400: #BFBFBF;
+  --color-slate-500: #737373;
+  --color-slate-600: #595959;
+  --color-slate-700: #434343;
+  --color-slate-800: #262626;
+  --color-slate-900: #1F1F1F;
+  --color-brand-50: #E6F4FF;
+  --color-brand-100: #BAE0FF;
+  --color-brand-200: #91CAFF;
+  --color-brand-300: #69B1FF;
+  --color-brand-400: #4096FF;
+  --color-brand-500: #1677FF;
+  --color-brand-600: #1677FF;
+  --color-brand-700: #0958D9;
+  --color-brand-800: #003EB3;
+  --color-brand-900: #002C8C;
+/* หลังบ้าน (ทีม PlanBaan): กรมท่า + เขียวมิ้นต์ — แบบ A ที่เลือก 18/11/2026 */
   --color-ops-950: #0A2130;
   --color-ops-900: #0E2A3A;
   --color-ops-800: #173A4C;
@@ -50,7 +66,23 @@
   --color-ops-muted: #4B6470;
 }
 
-body { font-feature-settings: "tnum" 0; }
+body { font-feature-settings: "tnum" 0; font-size: 14px; line-height: 1.5714; }
+/* หน้าโครงการ: พื้นหลังเทาอ่อนแบบ Layout ของ antd */
+.pb-app { background: #F5F5F5; color: rgba(0, 0, 0, 0.88); }
+/* ส่วนประกอบแบบ Ant Design ทั้งหน้าโครงการ (เขียนนอก layer จึงชนะคลาส tailwind ที่หน้าใส่ไว้) */
+.pb-app main h1 { font-size: 20px; line-height: 1.4; font-weight: 600; }
+.pb-app main h2 { font-weight: 600; }
+.pb-app :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea) { border-radius: 6px; transition: border-color .2s, box-shadow .2s; }
+.pb-app :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea):hover { border-color: #4096FF; }
+.pb-app :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea):focus { border-color: #4096FF; box-shadow: 0 0 0 2px rgba(5, 145, 255, 0.1); outline: none; }
+.pb-app :is(input, select, textarea):disabled { background: rgba(0, 0, 0, 0.04); color: rgba(0, 0, 0, 0.25); }
+.pb-app :is(input[type=checkbox], input[type=radio]) { accent-color: #1677FF; }
+.pb-app main table th { background: #FAFAFA; font-weight: 600; }
+.pb-app main :is(button, a).bg-brand-600 { box-shadow: 0 2px 0 rgba(5, 145, 255, 0.1); }
+.pb-app main :is(button, a).bg-brand-600:hover { background: #4096FF; }
+
+/* มือถือ: ช่องกรอกต้องไม่เล็กกว่า 16px ไม่งั้น iPhone ซูมหน้าเวลาแตะ */
+@media (max-width: 767px) { input, select, textarea { font-size: 16px !important; } }
 .tabular-nums { font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
 

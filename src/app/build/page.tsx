@@ -130,8 +130,8 @@ export default async function BuildPage({ searchParams }: { searchParams: Promis
       </div>
 
       <div role="tablist" className="mb-3 flex flex-wrap gap-2 text-sm">
-        <Link role="tab" aria-selected={!showDone} href={tab(false, mine)} className={`flex min-h-11 items-center rounded-md px-4 font-semibold ${!showDone ? "bg-slate-900 text-white" : "border border-slate-300 bg-white"}`}>ยังไม่ส่งมอบ ({k.active + k.paused})</Link>
-        <Link role="tab" aria-selected={showDone} href={tab(true, mine)} className={`flex min-h-11 items-center rounded-md px-4 font-semibold ${showDone ? "bg-slate-900 text-white" : "border border-slate-300 bg-white"}`}>ส่งมอบแล้ว ({k.done})</Link>
+        <Link role="tab" aria-selected={!showDone} href={tab(false, mine)} className={`flex min-h-11 items-center rounded-md px-4 font-semibold ${!showDone ? "bg-brand-600 text-white" : "border border-slate-300 bg-white"}`}>ยังไม่ส่งมอบ ({k.active + k.paused})</Link>
+        <Link role="tab" aria-selected={showDone} href={tab(true, mine)} className={`flex min-h-11 items-center rounded-md px-4 font-semibold ${showDone ? "bg-brand-600 text-white" : "border border-slate-300 bg-white"}`}>ส่งมอบแล้ว ({k.done})</Link>
         <Link href={tab(showDone, !mine)} aria-pressed={mine} className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md border px-3 sm:ml-auto ${mine ? "border-brand-600 bg-brand-50 font-semibold text-brand-800" : "border-slate-300 bg-white"}`}>
           <span aria-hidden="true" className={`h-4 w-4 rounded border ${mine ? "border-brand-600 bg-brand-600" : "border-slate-400"}`} />งานที่ฉันรับผิดชอบ</Link>
       </div>

@@ -89,11 +89,10 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           <h1 className="text-2xl font-bold">ลูกค้า</h1>
           <p className="text-sm text-slate-600">ทั้งหมด {all.length} ราย · ค้างติดตามเกิน {S.STALE_DAYS} วันมีป้ายสีแดง</p>
         </div>
-        <form className="flex flex-wrap items-end gap-2 text-sm" role="search">
-          <label className="hidden flex-col gap-1 md:flex">ค้นหา<input name="q" defaultValue={q} placeholder="ชื่อ เบอร์ หรือรหัสแปลง" className="min-h-11 rounded-md border border-slate-300 px-3" /></label>
-          <label className="flex min-h-11 items-center gap-2"><input type="checkbox" name="mine" value="1" defaultChecked={mine === "1"} className="h-5 w-5" /> เฉพาะของฉัน</label>
-          <button className="min-h-11 rounded-md border border-slate-300 px-4 font-medium">กรอง</button>
-        </form>
+        {/* ค้นหาใช้ช่องที่หัวเว็บ · ตรงนี้เหลือสวิตช์ "เฉพาะของฉัน" แบบกดครั้งเดียว */}
+        <Link href={`/leads?${new URLSearchParams({ ...(q ? { q } : {}), ...(mine === "1" ? {} : { mine: "1" }), ...(sp.stage ? { stage: sp.stage } : {}) })}`} aria-pressed={mine === "1"}
+          className={`flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm ${mine === "1" ? "border-brand-600 bg-brand-50 font-medium text-brand-600" : "border-slate-300 bg-white"}`}>
+          <span aria-hidden="true" className={`flex h-4 w-4 items-center justify-center rounded border text-[11px] text-white ${mine === "1" ? "border-brand-600 bg-brand-600" : "border-slate-400 bg-white"}`}>{mine === "1" ? "✓" : ""}</span>เฉพาะลูกค้าของฉัน</Link>
       </div>
       <Notice error={error} msg={msg} />
 
@@ -144,17 +143,17 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             const cards = leads.filter((l) => l.stage === stage);
             const onMobile = query ? cards.length > 0 : stage === selStage;
             return (
-              <section key={stage} aria-label={S.stageLabels(ctx.project.kind)[stage]} className={`${onMobile ? "flex" : "hidden"} min-w-0 flex-1 flex-col gap-2 rounded-lg bg-slate-200/70 p-2 md:flex`}>
+              <section key={stage} aria-label={S.stageLabels(ctx.project.kind)[stage]} className={`${onMobile ? "flex" : "hidden"} min-w-0 flex-1 flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2 md:flex`}>
                 <h2 className="flex justify-between px-1 text-sm font-semibold"><span>{S.stageLabels(ctx.project.kind)[stage]}</span><span className="text-slate-600">{cards.length}</span></h2>
                 {cards.length === 0 && <p className="px-1 pb-1 text-xs text-slate-600 md:hidden">ไม่มีลูกค้าในขั้นนี้</p>}
                 {cards.map((l) => {
                   const stale = S.isStale(l, now, ctx.project.kind);
                   const prev = S.neighborStage(stage, -1), next = S.neighborStage(stage, 1);
                   return (
-                    <article key={l.id} className="flex flex-col gap-1 rounded-md border border-slate-200 bg-white p-2 text-sm">
+                    <article key={l.id} className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 text-sm">
                       <Link href={`/leads/${l.id}`} className="font-semibold text-slate-900 underline-offset-2 hover:underline">{String(l.name)}</Link>
                       <span className="text-xs text-slate-600">{S.CHANNEL_LABEL[l.channel as S.Channel] ?? String(l.channel)}{ctx.project.kind === "builder" ? "" : ` · ${String(l.plot_code) || "ยังไม่เลือกแปลง"}`}</span>
-                      <span className="text-xs text-slate-600">ดูแลโดย {nameOf(l.owner_email)}</span>
+                      <span className="text-xs text-slate-600">ดูแลโดย {nameOf(l.owner_email)}{l.phone ? ` · ${String(l.phone)}` : ""}</span>
                       {stage === "lost" && !!l.lost_reason && <span className="text-xs text-slate-700">{S.lostLabels(ctx.project.kind)[l.lost_reason as S.LostReason] ?? ""}</span>}
                       {stale && <span className="text-xs font-semibold text-red-700">ค้าง {S.daysSince(String(l.last_contact_at), now)} วัน</span>}
                       {!!l.next_follow_at && !S.isClosed(stage) && <span className="text-xs">นัด {String(l.next_follow_at)}</span>}
@@ -166,12 +165,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                       })()}
                       {!S.isClosed(stage) && !!l.phone && (
                         <div className="mt-1 flex gap-1">
-                          <a href={`tel:${String(l.phone)}`} className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded border border-emerald-600 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">โทร {String(l.phone)}</a>
+                          <a href={`tel:${String(l.phone)}`} aria-label={`โทร ${String(l.phone)}`} className="flex min-h-10 flex-1 items-center justify-center rounded-md border border-emerald-600 text-xs font-medium text-emerald-800 hover:bg-emerald-50 md:min-h-8">โทร</a>
                           {canEdit && (
                             <form action={calledAction} className="flex-1">
                               <input type="hidden" name="id" value={l.id} /><input type="hidden" name="name" value={String(l.name)} />
                               <input type="hidden" name="back" value={keepQs(query ? {} : { stage })} />
-                              <button className="min-h-10 w-full rounded border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100">โทรแล้ว ✓</button>
+                              <button className="min-h-10 w-full whitespace-nowrap rounded-md border border-slate-300 bg-white text-xs font-medium hover:border-brand-400 hover:text-brand-600 md:min-h-8">โทรแล้ว ✓</button>
                             </form>
                           )}
                         </div>
@@ -179,15 +178,15 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                       {canEdit && (
                         <div className="mt-1 flex gap-1">
                           {prev && (
-                            <form action={moveAction} className="flex-1">
+                            <form action={moveAction}>
                               <input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value={prev} />
-                              <button aria-label={`ย้อนไป ${S.stageLabels(ctx.project.kind)[prev]}`} className="min-h-10 w-full rounded border border-slate-300 text-xs">‹ ย้อน</button>
+                              <button aria-label={`ย้อนไป ${S.stageLabels(ctx.project.kind)[prev]}`} title={`ย้อนไป ${S.stageLabels(ctx.project.kind)[prev]}`} className="min-h-10 min-w-10 rounded-md border border-slate-300 bg-white text-sm hover:border-brand-400 hover:text-brand-600 md:min-h-8 md:min-w-8">‹</button>
                             </form>
                           )}
                           {next && (
                             <form action={moveAction} className="flex-1">
                               <input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value={next} />
-                              <button aria-label={`เลื่อนไป ${S.stageLabels(ctx.project.kind)[next]}`} className="min-h-10 w-full rounded bg-brand-600 text-xs font-semibold text-white">{S.stageLabels(ctx.project.kind)[next]} ›</button>
+                              <button aria-label={`เลื่อนไป ${S.stageLabels(ctx.project.kind)[next]}`} className="min-h-10 w-full rounded-md bg-brand-600 px-1 text-xs font-medium leading-tight text-white md:min-h-8">{S.stageLabels(ctx.project.kind)[next]} ›</button>
                             </form>
                           )}
                         </div>
