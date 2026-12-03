@@ -13,7 +13,7 @@ export async function checklist(db: TenantDb, p: { kind: string; construction: b
     builder ? Promise.resolve(0) : db.count("plots"),
     db.count("leads"),
     builder && p.construction ? db.count("builds") : Promise.resolve(0),
-    db.list("project_settings", { limit: 20 }),
+    db.list("project_settings", { limit: 1000 }),
   ]);
   const flag = (k: string) => flags.some((f) => f.key === k && f.value === "1");
   const steps: Step[] = [

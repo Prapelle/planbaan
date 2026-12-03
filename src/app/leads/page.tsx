@@ -108,7 +108,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       <Notice error={error} msg={msg} />
 
       {canEdit && (
-        <details className="mb-4 rounded-lg border border-slate-200 bg-white p-4" open={all.length === 0 || !!dup}>
+        <details id="add" className="mb-4 scroll-mt-20 rounded-lg border border-slate-200 bg-white p-4" open={all.length === 0 || !!dup || !!sp.f_plot}>
           <summary className="min-h-11 cursor-pointer content-center font-semibold">+ เพิ่มลูกค้า <Link href="/import?type=leads" className="ml-3 text-sm font-medium text-brand-700 underline">นำเข้าจาก Excel</Link></summary>
           <form action={createAction} className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
             <label className="flex flex-col gap-1">ชื่อ *<input name="name" required maxLength={120} defaultValue={sp.f_name ?? ""} className="min-h-11 rounded-md border border-slate-300 px-3" /></label>

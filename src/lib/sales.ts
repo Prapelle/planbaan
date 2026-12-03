@@ -23,10 +23,10 @@ const BOOKED_IDX = PIPELINE.indexOf("booked");
 export const stageIdx = (s: string) => PIPELINE.indexOf(s as Stage); // lost = -1
 export const isClosed = (s: string) => s === "transferred" || s === "lost";
 
-export const CHANNELS = ["facebook", "tiktok", "google", "line", "walkin", "agent", "referral", "other"] as const;
+export const CHANNELS = ["facebook", "tiktok", "google", "line", "walkin", "agent", "referral", "nayoo", "other"] as const;
 export type Channel = (typeof CHANNELS)[number];
 export const CHANNEL_LABEL: Record<Channel, string> = {
-  facebook: "Facebook", tiktok: "TikTok", google: "Google", line: "LINE OA", walkin: "เดินเข้าโครงการ", agent: "นายหน้า", referral: "ลูกค้าแนะนำ", other: "อื่น ๆ",
+  facebook: "Facebook", tiktok: "TikTok", google: "Google", line: "LINE OA", walkin: "เดินเข้าโครงการ", agent: "นายหน้า", referral: "ลูกค้าแนะนำ", nayoo: "NaYoo", other: "อื่น ๆ",
 };
 
 export const SALE_STATUS = ["available", "booked", "loan", "transferred", "rent"] as const;
@@ -350,4 +350,31 @@ export async function overview(db: TenantDb, now = new Date(), kind?: string) {
     followToday: leads.filter((l) => !isClosed(String(l.stage)) && l.next_follow_at && String(l.next_follow_at) <= today)
       .sort((a, b) => String(a.next_follow_at).localeCompare(String(b.next_follow_at))),
   };
+}
+
+// ── ชื่อและคำอธิบายโซน (เก็บใน project_settings key "zone:<รหัส>" · รหัสโซนในเลขแปลงไม่เปลี่ยน) ──
+export type ZoneInfo = { name: string; desc: string };
+export async function zoneInfo(db: TenantDb): Promise<Record<string, ZoneInfo>> {
+  const rows = await db.list("project_settings", { limit: 1000 });
+  const out: Record<string, ZoneInfo> = {};
+  for (const r of rows) {
+    const k = String(r.key);
+    if (!k.startsWith("zone:")) continue;
+    try { const v = JSON.parse(String(r.value)); out[k.slice(5)] = { name: String(v.name ?? ""), desc: String(v.desc ?? "") }; } catch { /* ข้ามค่าที่เสีย */ }
+  }
+  return out;
+}
+export async function setZoneInfo(db: TenantDb, zoneRaw: string, p: { name: string; desc: string }) {
+  const zone = cleanCode(zoneRaw);
+  if (!/^[A-Z0-9]{1,4}$/.test(zone)) throw new Error("รหัสโซนไม่ถูกต้อง");
+  const name = p.name.trim().replace(/\s+/g, " ");
+  const desc = p.desc.trim();
+  if (name.length > 60) throw new Error("ชื่อโซนยาวได้ไม่เกิน 60 ตัวอักษร");
+  if (desc.length > 500) throw new Error("คำอธิบายโซนยาวได้ไม่เกิน 500 ตัวอักษร");
+  const key = `zone:${zone}`;
+  const value = JSON.stringify({ name, desc });
+  const [cur] = await db.list("project_settings", { where: { key }, limit: 1 });
+  if (cur) await db.update("project_settings", cur.id, { value });
+  else await db.insert("project_settings", { key, value });
+  return zone;
 }

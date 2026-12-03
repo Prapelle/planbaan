@@ -1,7 +1,7 @@
 // นำเข้า Excel, เบอร์ซ้ำ, แจ้งเตือน, ขั้นเริ่มต้นใช้
 import assert from "node:assert/strict";
 import { makeD1, test, rejects } from "./helpers/fake-cf.mjs";
-import { createProject } from "../src/lib/control";
+import { createProject, getProject, renameProject } from "../src/lib/control";
 import { tenantDb } from "../src/lib/tenant-db";
 import * as S from "../src/lib/sales";
 import * as C from "../src/lib/construction";
@@ -114,4 +114,27 @@ await test("รอบหก: เปิดหน้าโปรโมชั่น
   const qdb = tenantDb(raw as never, q.id);
   await Promise.all([P.catalog(qdb), P.catalog(qdb), P.catalog(qdb)]);
   assert.equal((await qdb.list("promotions")).length, 4);
+});
+
+await test("สร้างโครงการ: ชื่อย่อในลิงก์ระบบตั้งให้ · admin แก้ชื่อได้", async () => {
+  const a = await createProject(raw as never, { name: "บ้านสวน Green Ville", ownerEmail: "g@x.com" });
+  assert.match(a.slug, /^green-ville-[a-z2-9]{4}$/);
+  const b = await createProject(raw as never, { name: "บ้านริมน้ำ", ownerEmail: "g@x.com" });
+  assert.match(b.slug, /^p-[a-z2-9]{4}$/);
+  const c = await createProject(raw as never, { name: "บ้านริมน้ำ", ownerEmail: "g@x.com" });
+  assert.notEqual(b.slug, c.slug);
+  assert.equal(await renameProject(raw as never, b.id, "  บ้านริมน้ำ   เฟส 2 "), "บ้านริมน้ำ เฟส 2");
+  assert.equal((await getProject(raw as never, b.id))?.name, "บ้านริมน้ำ เฟส 2");
+  await rejects(renameProject(raw as never, b.id, "   "), /ต้องมีชื่อ/);
+});
+
+await test("โซน: ตั้งชื่อ/คำอธิบาย แก้ซ้ำได้ เลขแปลงไม่เปลี่ยน · ไม่กระทบขั้นเริ่มต้นใช้", async () => {
+  await S.setZoneInfo(db, "a", { name: " โซนริมสวน ", desc: "ติดสวนส่วนกลาง" });
+  await S.setZoneInfo(db, "A", { name: "โซนริมสวน", desc: "ติดสวน ใกล้ทางเข้า" });
+  assert.deepEqual((await S.zoneInfo(db)).A, { name: "โซนริมสวน", desc: "ติดสวน ใกล้ทางเข้า" });
+  assert.equal((await db.list("project_settings", { where: { key: "zone:A" } })).length, 1);
+  await rejects(S.setZoneInfo(db, "A!", { name: "x", desc: "" }), /รหัสโซน/);
+  await rejects(S.setZoneInfo(db, "A", { name: "x".repeat(61), desc: "" }), /60/);
+  const c = await checklist(db, { kind: "developer", construction: false, members: 2 });
+  assert.equal(c.steps.find((s) => s.key === "plots")?.done, true);
 });

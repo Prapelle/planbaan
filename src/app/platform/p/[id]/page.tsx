@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { projectUrl, requireStaff } from "@/lib/context";
 import { BackShell } from "@/components/BackShell";
 import { controlDb } from "@/lib/d1";
-import { getProject, listMembers, listSupportGrants, ownersOf, setConstruction } from "@/lib/control";
+import { getProject, listMembers, listSupportGrants, ownersOf, renameProject, setConstruction } from "@/lib/control";
 import { shardDb } from "@/lib/d1";
 import { tenantDb } from "@/lib/tenant-db";
 import { BUILD_PRICE, billableInMonth } from "@/lib/construction";
@@ -43,6 +43,17 @@ async function accessAction(f: FormData) {
   } catch (e) { go(id, { error: (e as Error).message }); }
   revalidatePath(`/platform/p/${id}`);
   go(id, { msg: "บันทึกสิทธิ์แล้ว" });
+}
+
+async function renameAction(f: FormData) {
+  "use server";
+  const { env, staffRole } = await requireStaff();
+  const id = String(f.get("id"));
+  if (staffRole !== "admin") go(id, { error: "แก้ชื่อโครงการได้เฉพาะ admin" });
+  let name = "";
+  try { name = await renameProject(controlDb(env), id, String(f.get("name") ?? "")); } catch (e) { go(id, { error: (e as Error).message }); }
+  revalidatePath(`/platform/p/${id}`); revalidatePath("/platform/projects");
+  go(id, { msg: `เปลี่ยนชื่อโครงการเป็น "${name}" แล้ว` });
 }
 
 async function constructionAction(f: FormData) {
@@ -94,6 +105,18 @@ export default async function ProjectAdminPage({ params, searchParams }: { param
       <div className="mb-4 mt-2 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">{project.name}</h1>
+          {staffRole === "admin" && (
+            <details className="mt-1 text-sm">
+              <summary className="cursor-pointer text-ops-link underline">แก้ชื่อโครงการ</summary>
+              <form action={renameAction} className="mt-2 flex flex-wrap gap-2">
+                <input type="hidden" name="id" value={project.id} />
+                <label className="sr-only" htmlFor="pname">ชื่อโครงการ</label>
+                <input id="pname" name="name" required maxLength={100} defaultValue={project.name} className={`${input} w-72`} />
+                <button className="min-h-11 rounded-lg bg-ops-btn px-4 font-semibold text-white hover:bg-ops-btn-hover">บันทึกชื่อ</button>
+              </form>
+              <p className="mt-1 text-xs text-ops-muted">ชื่อย่อในลิงก์ ({project.slug}) ไม่เปลี่ยน ลิงก์เดิมยังใช้ได้</p>
+            </details>
+          )}
           <div className="text-sm text-ops-muted">{project.slug} · {project.province || "ไม่ระบุจังหวัด"} · สร้างเมื่อ {project.created_at.slice(0, 10)}</div>
         </div>
         <a href={projectUrl(project.slug)} className="text-sm text-ops-link underline">เปิดโครงการ (ต้องได้รับสิทธิ์จากลูกค้า)</a>

@@ -18,7 +18,7 @@ async function createAction(form: FormData) {
   let id = "";
   try {
     const p = await createProject(controlDb(env), {
-      slug: String(form.get("slug") ?? ""), name: String(form.get("name") ?? ""), ownerEmail: String(form.get("owner") ?? ""),
+      name: String(form.get("name") ?? ""), ownerEmail: String(form.get("owner") ?? ""),
       kind: String(form.get("kind") ?? "developer"), province: String(form.get("province") ?? ""),
     });
     id = p.id;
@@ -104,9 +104,8 @@ export default async function PlatformProjects({ searchParams }: { searchParams:
 
       {staffRole === "admin" && (
         <form id="new" action={createAction} className={`grid max-w-3xl grid-cols-1 gap-3 p-5 text-sm sm:grid-cols-2 ${opsCard}`}>
-          <h2 className="text-base font-bold sm:col-span-2">สร้างโครงการใหม่ <span className="font-normal text-ops-muted">(เริ่มช่วงทดลอง {ENT.trialDays} วันทันที)</span></h2>
+          <h2 className="text-base font-bold sm:col-span-2">สร้างโครงการใหม่ <span className="font-normal text-ops-muted">(เริ่มช่วงทดลอง {ENT.trialDays} วันทันที · ชื่อย่อในลิงก์ระบบตั้งให้)</span></h2>
           <label className="flex flex-col gap-1">ชื่อโครงการ<input name="name" required className={opsInput} /></label>
-          <label className="flex flex-col gap-1">ชื่อย่อสำหรับลิงก์ (a-z 0-9 -)<input name="slug" required pattern="[a-z0-9-]{3,40}" className={opsInput} /></label>
           <label className="flex flex-col gap-1">อีเมลเจ้าของโครงการ<input name="owner" type="email" required className={opsInput} /></label>
           <label className="flex flex-col gap-1">จังหวัด<input name="province" className={opsInput} /></label>
           <label className="flex flex-col gap-1">ประเภท

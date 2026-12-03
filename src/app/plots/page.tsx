@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { Notice, ProjectShell, SALE_COLOR } from "@/components/ProjectShell";
 import { requireProject } from "@/lib/context";
 import { back, baht, errMsg, fv } from "@/lib/form";
-import { canManagePlots } from "@/lib/roles";
+import { canEditData, canManagePlots } from "@/lib/roles";
 import * as S from "@/lib/sales";
 import { PlanMap } from "@/components/PlanMap";
 import { controlDb } from "@/lib/d1";
@@ -40,6 +40,17 @@ async function updateAction(f: FormData) {
   } catch (e) { back("/plots", { error: errMsg(e), extra: { plot: code } }); }
   revalidatePath("/plots");
   back("/plots", { msg: `บันทึกแปลง ${code} แล้ว`, extra: { plot: code } });
+}
+
+/** ชื่อ/คำอธิบายโซน: เฉพาะเจ้าของโครงการ */
+async function zoneAction(f: FormData) {
+  "use server";
+  const ctx = await requireProject({ action: "edit", target: "/plots" });
+  if (ctx.role !== "owner" || ctx.readonly) back("/plots", { error: "แก้ชื่อและคำอธิบายโซนได้เฉพาะเจ้าของโครงการ" });
+  let zone = "";
+  try { zone = await S.setZoneInfo(ctx.db, fv(f, "zone"), { name: fv(f, "name"), desc: fv(f, "desc") }); } catch (e) { back("/plots", { error: errMsg(e) }); }
+  revalidatePath("/plots");
+  back("/plots", { msg: `บันทึกข้อมูลโซน ${zone} แล้ว`, hash: `zone-${zone}` });
 }
 
 async function deleteAction(f: FormData) {
@@ -119,7 +130,9 @@ export default async function PlotsPage({ searchParams }: { searchParams: Promis
   const mapView = view === "map";
   const base = mapView ? MAP : "/plots";
   const canEdit = (canManagePlots(ctx.role, ctx.access.supportCanEdit) && !ctx.readonly);
-  const [plots, leads] = await Promise.all([ctx.db.list("plots", { limit: 2000 }), ctx.db.list("leads", { limit: 2000 })]);
+  const canZone = ctx.role === "owner" && !ctx.readonly;
+  const canAddLead = canEditData(ctx.role, ctx.access.supportCanEdit) && !ctx.readonly;
+  const [plots, leads, zinfo] = await Promise.all([ctx.db.list("plots", { limit: 2000 }), ctx.db.list("leads", { limit: 2000 }), S.zoneInfo(ctx.db)]);
   plots.sort(S.byCode);
   const zones = [...new Set(plots.map((p) => String(p.zone)))];
   const sel = plots.find((p) => p.code === (selCode ?? "").toUpperCase()) ?? null;
@@ -159,8 +172,23 @@ export default async function PlotsPage({ searchParams }: { searchParams: Promis
             <p className="text-slate-700">ยังไม่มีรูปผัง {canEdit ? "อัปโหลดรูปผังจากกล่องด้านล่าง" : "ให้เจ้าของโครงการหรือผู้จัดการอัปโหลดรูปผัง"} · ระหว่างนี้ใช้แบบตารางได้ตามปกติ</p>
           )}
           {!mapView && zones.map((z) => (
-            <section key={z} className="mb-4">
-              <h2 className="mb-2 text-sm font-semibold text-slate-600">โซน {z}</h2>
+            <section key={z} id={`zone-${z}`} className="mb-4 scroll-mt-20">
+              <div className="mb-2 flex flex-wrap items-baseline gap-x-2">
+                <h2 className="text-sm font-semibold text-slate-800">โซน {z}{zinfo[z]?.name ? ` · ${zinfo[z].name}` : ""}</h2>
+                <span className="text-xs text-slate-600">{plots.filter((p) => p.zone === z).length} แปลง</span>
+                {canZone && (
+                  <details className="group w-full text-sm">
+                    <summary className="w-fit cursor-pointer text-xs font-medium text-brand-700 underline">{zinfo[z]?.name || zinfo[z]?.desc ? "แก้ชื่อ/คำอธิบายโซน" : "+ ตั้งชื่อและคำอธิบายโซน"}</summary>
+                    <form action={zoneAction} className="mt-2 flex flex-col gap-2 rounded-md border border-slate-200 bg-slate-50 p-3">
+                      <input type="hidden" name="zone" value={z} />
+                      <label className="flex flex-col gap-1">ชื่อโซน<input name="name" maxLength={60} defaultValue={zinfo[z]?.name ?? ""} placeholder="เช่น โซนริมสวน" className="min-h-10 rounded-md border border-slate-300 bg-white px-3" /></label>
+                      <label className="flex flex-col gap-1">คำอธิบาย<textarea name="desc" rows={2} maxLength={500} defaultValue={zinfo[z]?.desc ?? ""} placeholder="เช่น ติดสวนส่วนกลาง ใกล้ทางเข้า บ้านเดี่ยว 2 ชั้น" className="rounded-md border border-slate-300 bg-white p-3" /></label>
+                      <button className="min-h-10 w-fit rounded-md bg-brand-600 px-4 font-medium text-white">บันทึกโซน {z}</button>
+                    </form>
+                  </details>
+                )}
+              </div>
+              {zinfo[z]?.desc && <p className="mb-2 whitespace-pre-line text-sm text-slate-600">{zinfo[z].desc}</p>}
               <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-8">
                 {plots.filter((p) => p.zone === z).map((p) => (
                   <Link key={p.id} href={`${base}${base.includes("?") ? "&" : "?"}plot=${p.code}`} aria-label={`แปลง ${p.code} ${S.SALE_LABEL[p.sale_status as S.SaleStatus]}`}
@@ -188,7 +216,12 @@ export default async function PlotsPage({ searchParams }: { searchParams: Promis
               <dt className="text-slate-600">สถานะบ้าน</dt><dd className="font-medium">{S.HOUSE_LABEL[sel.house_status as S.HouseStatus]}</dd>
             </dl>
             <h3 className="mb-1 text-sm font-semibold text-slate-600">ลูกค้าที่ผูกกับแปลงนี้</h3>
-            {selLeads.length === 0 ? <p className="mb-4 text-sm">ยังไม่มี</p> : (
+            {selLeads.length === 0 ? (
+              <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
+                <span>ยังไม่มี</span>
+                {canAddLead && sel.sale_status !== "rent" && <Link href={`/leads?f_plot=${encodeURIComponent(String(sel.code))}#add`} className="flex min-h-10 items-center rounded-md bg-brand-600 px-4 font-medium text-white hover:bg-brand-400">+ เพิ่มลูกค้าแปลงนี้</Link>}
+              </div>
+            ) : (
               <ul className="mb-4 flex flex-col gap-1 text-sm">
                 {selLeads.map((l) => <li key={l.id}><Link href={`/leads/${l.id}`} className="text-brand-700 underline">{String(l.name)}</Link> · {S.stageLabels(ctx.project.kind)[l.stage as S.Stage]}</li>)}
               </ul>

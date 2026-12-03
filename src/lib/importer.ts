@@ -63,6 +63,7 @@ export async function importPlots(db: TenantDb, rows: Raw[]): Promise<ImportRepo
 
 // ── ลูกค้า ──
 const CH: [RegExp, S.Channel][] = [
+  [/nayoo|น่าอยู่/i, "nayoo"],
   [/facebook|fb|เฟส|เฟซ|meta/i, "facebook"], [/tiktok|ติ๊กต็อก|ติกต็อก/i, "tiktok"], [/google|กูเกิล/i, "google"], [/line|ไลน์/i, "line"],
   [/walk|เดิน|หน้าโครงการ|ป้าย/i, "walkin"], [/agent|นายหน้า|โบรก/i, "agent"], [/แนะนำ|refer|เพื่อน|บอกต่อ/i, "referral"],
 ];

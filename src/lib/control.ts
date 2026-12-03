@@ -39,8 +39,32 @@ export async function listProjects(db: D1Like): Promise<Project[]> {
   return (await db.prepare(`SELECT * FROM projects ORDER BY created_at DESC`).all<Project>()).results;
 }
 
-export async function createProject(db: D1Like, p: { slug: string; name: string; ownerEmail: string; kind?: string; province?: string; shard?: string }): Promise<Project> {
-  const slug = p.slug.trim().toLowerCase();
+/**
+ * ชื่อย่อสำหรับลิงก์ ระบบตั้งให้: ตัวอังกฤษ/ตัวเลขจากชื่อ (ถ้ามี) + รหัสสุ่ม 4 ตัว กันซ้ำ
+ * ชื่อภาษาไทยล้วน → "p-xxxx"
+ */
+export async function autoSlug(db: D1Like, name: string): Promise<string> {
+  const ascii = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24).replace(/-+$/, "");
+  const head = ascii.length >= 2 ? ascii : "p";
+  for (let i = 0; i < 20; i++) {
+    const rnd = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+    const slug = `${head}-${rnd}`;
+    if (isValidSlug(slug) && !(await getProjectBySlug(db, slug))) return slug;
+  }
+  throw new Error("ตั้งชื่อย่อโครงการไม่สำเร็จ ลองใหม่อีกครั้ง");
+}
+
+/** admin แก้ชื่อโครงการ (ชื่อย่อในลิงก์ไม่เปลี่ยน ลิงก์เดิมยังใช้ได้) */
+export async function renameProject(db: D1Like, id: string, nameRaw: string) {
+  const name = nameRaw.trim().replace(/\s+/g, " ");
+  if (!name) throw new Error("ต้องมีชื่อโครงการ");
+  if (name.length > 100) throw new Error("ชื่อโครงการยาวได้ไม่เกิน 100 ตัวอักษร");
+  await db.prepare(`UPDATE projects SET name = ? WHERE id = ?`).bind(name, id).run();
+  return name;
+}
+
+export async function createProject(db: D1Like, p: { slug?: string; name: string; ownerEmail: string; kind?: string; province?: string; shard?: string }): Promise<Project> {
+  const slug = (p.slug ?? "").trim().toLowerCase() || (await autoSlug(db, p.name));
   if (!isValidSlug(slug)) throw new Error("ชื่อย่อโครงการ (slug) ใช้ได้เฉพาะ a-z 0-9 และ - ยาว 3–40 ตัว และห้ามใช้คำสงวน");
   const name = p.name.trim();
   if (!name) throw new Error("ต้องมีชื่อโครงการ");
