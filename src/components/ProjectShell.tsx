@@ -64,7 +64,8 @@ function navGroups(ctx: ProjectCtx, b: { leads: number; build: number }): NavGro
     { title: "", items: [{ href: "/", label: "ภาพรวม", icon: "home" }, { href: "/calendar", label: "ปฏิทิน", icon: "calendar" }] },
     { title: "งานขาย", items: builder
       ? [{ href: "/leads", label: "ลูกค้า", icon: "users", badge: b.leads }]
-      : [{ href: "/plots", label: "ผังแปลง", icon: "plots" }, { href: "/leads", label: "ลูกค้า", icon: "users", badge: b.leads }, { href: "/loans", label: "สินเชื่อ", icon: "loan" }] },
+      : [{ href: "/plots", label: "ผังแปลง", icon: "plots" }, { href: "/leads", label: "ลูกค้า", icon: "users", badge: b.leads }, { href: "/loans", label: "สินเชื่อ", icon: "loan" },
+        ...(canManagePromos(ctx.role, ctx.access.supportCanEdit) ? [{ href: "/promotions", label: "โปรโมชั่น", icon: "promo" }] : [])] },
     { title: "งานก่อสร้าง", items: [build] },
     { title: "วัดผล", items: [
       { href: "/marketing", label: "การตลาด", icon: "mkt" }, { href: "/team", label: "ผลงานรายคน", icon: "team" },
@@ -73,7 +74,6 @@ function navGroups(ctx: ProjectCtx, b: { leads: number; build: number }): NavGro
     { title: "ตั้งค่าโครงการ", items: [
       ...(canManageMembers(ctx.role) ? [{ href: "/members", label: "ผู้ใช้ในโครงการ", icon: "member" }] : []),
       ...(canGrantSupport(ctx.role) ? [{ href: "/support", label: "สิทธิ์ทีมช่วยเหลือ", icon: "shield" }] : []),
-      ...(ctx.project.kind !== "builder" && canManagePromos(ctx.role, ctx.access.supportCanEdit) ? [{ href: "/promotions", label: "โปรโมชั่น", icon: "promo" }] : []),
       ...(canExport(ctx.role) ? [{ href: "/export", label: "ส่งออกข้อมูล", icon: "export" }] : []),
     ] },
     { title: "ช่วยเหลือ", items: [guide] },
