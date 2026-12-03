@@ -11,7 +11,8 @@ export type Project = { id: string; slug: string; name: string; kind: string; pr
   trial_ends_at?: string; pure_until?: string; paid_until?: string; plan_image?: string; construction_enabled?: number; build_stale_days?: number };
 export type SupportGrant = { id: string; project_id: string; granted_by: string; can_edit: number; reason: string; expires_at: string; revoked_at: string | null; created_at: string };
 
-const normEmail = (e: string) => e.trim().toLowerCase();
+// ตัดช่องว่าง/อักขระล่องหน (เช่น zero-width ที่ติดมาตอนคัดลอกจาก LINE) ไม่งั้นอีเมลดูเหมือนกันแต่จับคู่ไม่ได้
+const normEmail = (e: string) => e.replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, "").toLowerCase();
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ── โครงการ ──

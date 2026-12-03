@@ -79,7 +79,7 @@ export const requireProject = cache(async (opts: { action?: string; target?: str
   const access = await resolveAccess(control, project, email, { initialAdmin: cfg().initialAdmin, action: opts.action, target: opts.target, knownRole: found.role });
   if (!access.ok) {
     if (access.reason === "not_signed_in") redirect("/login");
-    redirect(`/no-access?reason=${access.reason}`);
+    redirect(`/no-access?reason=${access.reason}&p=${encodeURIComponent(w.slug)}`);
   }
   // โฟร์แมนเห็นเฉพาะส่วนก่อสร้างและปฏิทินงานก่อสร้าง (ไม่เห็นข้อมูลลูกค้า การตลาด สินเชื่อ)
   if (access.role === "foreman" && !/^\/(build|calendar|guide|notifications|api\/build-photo|api\/notify|api\/pwa)(\/|\?|$)/.test(opts.target ?? "")) redirect("/build");
