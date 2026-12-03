@@ -72,6 +72,8 @@ await test("ยื่นใหม่จนผ่าน → ยกเลิกก
   await L.markTransferred(db, lead.id, "s@x.com");
   assert.equal((await db.get("leads", lead.id))?.stage, "transferred");
   assert.equal(await plot(), "transferred");
+  // หน้าสินเชื่อยังเห็นรายที่โอนแล้ว (เคยยื่นธนาคาร) ไว้ดูย้อนหลัง
+  assert.deepEqual((await L.loanCases(db)).map((c) => [c.lead.id, c.lead.stage]), [[lead.id, "transferred"]]);
   const h = await S.leadHistory(db, lead.id);
   assert.ok(h.some((x) => x.kind === "loan" && String(x.note).includes("ออมสิน: อนุมัติ")));
 });

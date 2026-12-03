@@ -48,14 +48,17 @@ export function summarize(lead: Row, apps: Row[], now = new Date()) {
   };
 }
 
-/** ลูกค้าที่อยู่ในงานสินเชื่อ (จองหรือยื่นกู้) พร้อมรายการยื่นของแต่ละคน */
+/** ลูกค้าตั้งแต่ขั้นจอง: จอง → ยื่นกู้ → โอนแล้ว (โอนแล้วแสดงเฉพาะรายที่เคยยื่นธนาคาร ดูย้อนหลังได้ แก้ไม่ได้) */
 export async function loanCases(db: TenantDb, now = new Date()) {
-  const [booked, loan, apps] = await Promise.all([
+  const [booked, loan, transferred, apps] = await Promise.all([
     db.list("leads", { where: { stage: "booked" }, limit: 2000 }),
     db.list("leads", { where: { stage: "loan" }, limit: 2000 }),
-    db.list("loan_apps", { limit: 2000 }),
+    db.list("leads", { where: { stage: "transferred" }, limit: 2000 }),
+    db.list("loan_apps", { limit: 5000 }),
   ]);
-  return [...loan, ...booked].map((lead) => {
+  const withApps = new Set(apps.map((a) => String(a.lead_id)));
+  const done = transferred.filter((l) => withApps.has(String(l.id))).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+  return [...booked, ...loan, ...done].map((lead) => {
     const mine = apps.filter((a) => a.lead_id === lead.id).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
     return { lead, apps: mine, sum: summarize(lead, mine, now) };
   });

@@ -9,6 +9,7 @@ import { back, errMsg, fv } from "@/lib/form";
 import { canEditData, canManagePromos } from "@/lib/roles";
 import * as S from "@/lib/sales";
 import * as P from "@/lib/promotions";
+import * as L from "@/lib/loans";
 
 export const dynamic = "force-dynamic";
 
@@ -95,10 +96,12 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   const { error, msg } = await searchParams;
   const canEdit = (canEditData(ctx.role, ctx.access.supportCanEdit) && !ctx.readonly);
   const priced = ctx.project.kind !== "builder" && !!lead.plot_code;
-  const [plots, members, history, price, promoRows] = await Promise.all([
+  const loanStage = ctx.project.kind !== "builder" && ["booked", "loan", "transferred"].includes(String(lead.stage));
+  const [plots, members, history, price, promoRows, loanApps] = await Promise.all([
     ctx.db.list("plots", { limit: 2000 }), listMembers(controlDb(ctx.env), ctx.project.id), S.leadHistory(ctx.db, id),
     priced ? P.priceFor(ctx.db, lead) : Promise.resolve(null),
     priced && canEdit ? P.catalog(ctx.db) : Promise.resolve([]),
+    loanStage ? L.appsOf(ctx.db, id) : Promise.resolve([]),
   ]);
   const chips = P.available(promoRows, S.bkkDate());
   const canApprove = canManagePromos(ctx.role, ctx.access.supportCanEdit) && !ctx.readonly;
@@ -215,6 +218,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
         </form>
 
         <div className="flex flex-1 flex-col gap-4">
+          {loanStage && <LoanBox lead={lead} apps={loanApps} />}
           {price && <PriceBox id={id} p={price} chips={chips} canEdit={canEdit} canApprove={canApprove} actorName={actorName} />}
           <section className="rounded-lg border border-slate-200 bg-white p-4 text-sm">
             <h2 className="mb-2 font-semibold">ประวัติ</h2>
@@ -326,6 +330,53 @@ function PriceBox({ id, p, chips, canEdit, canApprove, actorName }: {
         </div>
       )}
       {s.approved && <p className="mt-3 text-xs text-emerald-800">อนุมัติส่วนลดแล้วโดย {actorName(s.approvedBy)} · {when(s.approvedAt)}</p>}
+    </section>
+  );
+}
+
+const LOAN_PILL: Record<string, string> = {
+  preparing: "bg-slate-100 text-slate-800", submitted: "bg-brand-50 text-brand-700", more_docs: "bg-amber-100 text-amber-900",
+  appraisal: "bg-brand-50 text-brand-700", approved: "bg-emerald-600 text-white", rejected: "bg-red-600 text-white",
+};
+
+/** สรุปสินเชื่อในหน้าลูกค้า (ดูอย่างเดียว · แก้ที่หน้าสินเชื่อ) */
+function LoanBox({ lead, apps }: { lead: Record<string, unknown>; apps: Record<string, unknown>[] }) {
+  const sum = L.summarize(lead, apps);
+  const id = String(lead.id);
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white p-4 text-sm">
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <h2 className="font-semibold">สินเชื่อ</h2>
+        <Link href={`/loans?lead=${id}`} className="text-sm font-medium text-brand-700 underline">{lead.stage === "transferred" ? "ดูในหน้าสินเชื่อ" : "จัดการสินเชื่อ"} ›</Link>
+      </div>
+      <div className="mb-3">
+        <div className="mb-1 flex justify-between text-xs text-slate-600"><span>เอกสาร</span><span>ครบ {sum.docsDone}/{sum.docsTotal}</span></div>
+        <ul className="flex flex-wrap gap-1">
+          {L.DOCS.map((d) => {
+            const ok = sum.docs.includes(d);
+            return <li key={d} className={`rounded px-2 py-0.5 text-xs ${ok ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{ok ? "✓ " : ""}{L.DOC_LABEL[d]}</li>;
+          })}
+        </ul>
+      </div>
+      {apps.length === 0 ? <p className="text-slate-600">ยังไม่ได้ยื่นธนาคาร</p> : (
+        <ul className="flex flex-col divide-y divide-slate-100">
+          {apps.map((a) => {
+            const idle = S.daysSince(String(a.updated_at));
+            return (
+              <li key={String(a.id)} className="flex items-center justify-between gap-2 py-2">
+                <span><b>{String(a.bank)}</b>
+                  <span className="ml-2 text-xs text-slate-600">{a.status === "approved" && Number(a.amount) ? `วงเงิน ${baht(Number(a.amount))} บาท · ` : ""}{a.officer ? `${String(a.officer)} · ` : ""}อัปเดต {idle === 0 ? "วันนี้" : `${idle} วันก่อน`}</span></span>
+                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${LOAN_PILL[String(a.status)] ?? ""}`}>{L.LOAN_LABEL[a.status as L.LoanStatus]}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {sum.allRejected && (
+        <p className={`mt-2 rounded-md px-3 py-2 text-xs ${sum.holdWarning ? "bg-red-50 font-semibold text-red-700" : "bg-slate-50 text-slate-700"}`}>
+          ไม่ผ่านทุกธนาคาร · ถือแปลง {sum.heldDays}/{L.HOLD_DAYS} วัน{lead.debt_reason ? ` · สาเหตุ: ${String(lead.debt_reason)}` : ""}{lead.debt_retry_at ? ` · ยื่นใหม่ ${String(lead.debt_retry_at)}` : ""}
+        </p>
+      )}
     </section>
   );
 }

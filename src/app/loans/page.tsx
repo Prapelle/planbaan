@@ -72,25 +72,28 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
   const canEdit = (canEditData(ctx.role, ctx.access.supportCanEdit) && !ctx.readonly);
   const cases = await L.loanCases(ctx.db);
   const sel = cases.find((c) => c.lead.id === selId) ?? cases[0] ?? null;
+  const selDone = sel?.lead.stage === "transferred";
+  const edit = canEdit && !selDone;
 
   return (
     <ProjectShell ctx={ctx} active="/loans">
       <h1 className="mb-1 text-2xl font-bold">สินเชื่อ</h1>
-      <p className="mb-4 text-sm text-slate-600">ลูกค้าขั้นจองและยื่นกู้ แต่ละธนาคารมีสถานะของตัวเอง ระบบเก็บเฉพาะว่าเอกสารครบหรือไม่ ไม่เก็บไฟล์</p>
+      <p className="mb-4 text-sm text-slate-600">ลูกค้าตั้งแต่ขั้นจอง (จอง · ยื่นกู้ · โอนแล้ว) แต่ละธนาคารมีสถานะของตัวเอง ระบบเก็บเฉพาะว่าเอกสารครบหรือไม่ ไม่เก็บไฟล์</p>
       <Notice error={error} msg={msg} />
-      {cases.length === 0 && <p className="rounded-lg bg-white p-4 text-slate-700">ยังไม่มีลูกค้าในขั้นจองหรือยื่นกู้</p>}
+      {cases.length === 0 && <p className="rounded-lg bg-white p-4 text-slate-700">ยังไม่มีลูกค้าที่จองแล้ว</p>}
 
       {sel && (
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
           <ul className="flex flex-col gap-2 lg:w-80 lg:shrink-0">
-            {cases.map(({ lead, sum }) => (
+            {cases.map(({ lead, sum }, i) => (
               <li key={String(lead.id)}>
+                {lead.stage !== cases[i - 1]?.lead.stage && <h2 className="mb-1 mt-2 px-1 text-xs font-semibold text-slate-600 first:mt-0">{STAGE_LABEL[lead.stage as Stage]} ({cases.filter((c) => c.lead.stage === lead.stage).length})</h2>}
                 <Link href={here(String(lead.id))} aria-current={lead.id === sel.lead.id ? "true" : undefined}
                   className={`flex flex-col gap-0.5 rounded-lg border bg-white p-3 text-sm ${lead.id === sel.lead.id ? "border-brand-600 ring-2 ring-brand-500" : "border-slate-200"}`}>
                   <span className="flex justify-between gap-2"><b>{String(lead.name)}</b><span className="text-slate-600">{String(lead.plot_code)}</span></span>
                   <span className="text-xs text-slate-600">เอกสาร {sum.docsDone}/{sum.docsTotal} · ยื่น {sum.filed} · อนุมัติ {sum.approved} · รอผล {sum.waiting}</span>
                   {sum.allRejected && <span className="text-xs font-semibold text-red-700">ไม่ผ่านทุกธนาคาร · ถือแปลง {sum.heldDays}/{L.HOLD_DAYS} วัน{sum.holdWarning ? " ใกล้ครบกำหนด" : ""}</span>}
-                  {sum.approved > 0 && <span className="text-xs font-semibold text-emerald-800">อนุมัติแล้ว พร้อมนัดโอน</span>}
+                  {sum.approved > 0 && lead.stage !== "transferred" && <span className="text-xs font-semibold text-emerald-800">อนุมัติแล้ว พร้อมนัดโอน</span>}
                   {sum.staleApps > 0 && <span className="text-xs font-semibold text-red-700">ธนาคารไม่ขยับเกิน {L.STALE_BANK_DAYS} วัน {sum.staleApps} ราย</span>}
                 </Link>
               </li>
@@ -103,7 +106,7 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
                 <h2 className="text-xl font-bold"><Link href={`/leads/${sel.lead.id}`} className="underline-offset-2 hover:underline">{String(sel.lead.name)}</Link></h2>
                 <div className="text-sm text-slate-600">แปลง {String(sel.lead.plot_code)} · ขั้น {STAGE_LABEL[sel.lead.stage as Stage]}</div>
               </div>
-              {canEdit && sel.sum.approved > 0 && (
+              {edit && sel.sum.approved > 0 && (
                 <form action={transferAction}><input type="hidden" name="lead" value={String(sel.lead.id)} />
                   <button className="min-h-11 rounded-md bg-emerald-700 px-4 font-semibold text-white">อนุมัติแล้ว · ย้ายไปขั้นโอนแล้ว</button>
                 </form>
@@ -113,20 +116,20 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
             <form action={docsAction} className="rounded-lg border border-slate-200 bg-white p-4">
               <input type="hidden" name="lead" value={String(sel.lead.id)} />
               <div className="mb-2 flex justify-between"><h3 className="font-semibold">เอกสาร</h3><span className="text-sm text-slate-600">ครบ {sel.sum.docsDone}/{sel.sum.docsTotal}</span></div>
-              <fieldset disabled={!canEdit} className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+              <fieldset disabled={!edit} className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
                 {L.DOCS.map((d) => (
                   <label key={d} className="flex min-h-11 items-center gap-3 text-sm">
                     <input type="checkbox" name="doc" value={d} defaultChecked={sel.sum.docs.includes(d)} className="h-5 w-5" />{L.DOC_LABEL[d]}
                   </label>
                 ))}
               </fieldset>
-              {canEdit && <button className="mt-2 min-h-11 rounded-md border border-slate-400 px-4 text-sm font-semibold">บันทึกเอกสาร</button>}
+              {edit && <button className="mt-2 min-h-11 rounded-md border border-slate-400 px-4 text-sm font-semibold">บันทึกเอกสาร</button>}
             </form>
 
             <section className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <h3 className="font-semibold">การยื่นแต่ละธนาคาร</h3>
-                {canEdit && (
+                {edit && (
                   <form action={addBankAction} className="flex items-end gap-2 text-sm">
                     <input type="hidden" name="lead" value={String(sel.lead.id)} />
                     <label className="flex flex-col gap-1">ธนาคาร
@@ -152,7 +155,7 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
                       </div>
                       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${PILL[String(a.status)]}`}>{L.LOAN_LABEL[a.status as L.LoanStatus]}</span>
                     </div>
-                    {canEdit && (
+                    {edit && (
                       <form action={statusAction} className="flex flex-wrap items-end gap-2">
                         <input type="hidden" name="lead" value={String(sel.lead.id)} /><input type="hidden" name="app" value={String(a.id)} />
                         <label className="flex flex-col gap-1">สถานะ
@@ -165,7 +168,7 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
                         <button className="min-h-10 rounded-md bg-brand-600 px-3 font-semibold text-white">บันทึก</button>
                       </form>
                     )}
-                    {canEdit && a.status === "preparing" && (
+                    {edit && a.status === "preparing" && (
                       <form action={removeAction}><input type="hidden" name="lead" value={String(sel.lead.id)} /><input type="hidden" name="app" value={String(a.id)} />
                         <button className="text-xs text-red-700 underline">ลบรายการนี้</button></form>
                     )}
@@ -181,11 +184,11 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
                 <p className={sel.sum.holdWarning ? "font-semibold text-red-700" : "text-slate-600"}>
                   ถือแปลงมาแล้ว {sel.sum.heldDays} วัน จากกำหนด {L.HOLD_DAYS} วัน · ระบบไม่ปล่อยแปลงเอง ถ้าจะปล่อย ให้เปลี่ยนลูกค้าเป็น "ไม่ซื้อ"
                 </p>
-                <fieldset disabled={!canEdit} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <fieldset disabled={!edit} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <label className="flex flex-col gap-1">สาเหตุที่ไม่ผ่าน<input name="reason" defaultValue={String(sel.lead.debt_reason)} placeholder="เช่น ภาระหนี้ต่อรายได้สูง" className="min-h-11 rounded-md border border-slate-300 px-3" /></label>
                   <label className="flex flex-col gap-1">คาดว่ายื่นใหม่ได้<input name="retry_at" type="date" defaultValue={String(sel.lead.debt_retry_at)} className="min-h-11 rounded-md border border-slate-300 px-3" /></label>
                   <label className="flex flex-col gap-1 sm:col-span-2">แผนแก้<textarea name="plan" rows={2} defaultValue={String(sel.lead.debt_plan)} className="rounded-md border border-slate-300 p-3" /></label>
-                  {canEdit && <button className="min-h-11 rounded-md border border-slate-400 px-4 font-semibold sm:col-span-2">บันทึกแผนแก้หนี้</button>}
+                  {edit && <button className="min-h-11 rounded-md border border-slate-400 px-4 font-semibold sm:col-span-2">บันทึกแผนแก้หนี้</button>}
                 </fieldset>
               </form>
             )}
