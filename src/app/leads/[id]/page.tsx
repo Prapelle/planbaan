@@ -176,32 +176,38 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
             )}
             <label className="flex flex-col gap-1">นัดติดตามครั้งถัดไป<input name="next_follow_at" type="date" defaultValue={String(lead.next_follow_at)} className="min-h-11 rounded-md border border-slate-300 px-3" />
               <Link href={`/calendar?lead=${id}#add`} className="text-xs font-medium text-brand-700 underline">เพิ่มนัดหมายพร้อมเวลาในปฏิทิน</Link></label>
+            {/* ข้อมูลที่ดูบ่อย: เบอร์ แปลง หมายเหตุ แสดงไว้เลย ไม่ต้องกางดู */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1">เบอร์โทร<input name="phone" inputMode="tel" defaultValue={String(lead.phone)} className="min-h-11 rounded-md border border-slate-300 px-3" /></label>
+              {ctx.project.kind !== "builder" && (
+                <label className="flex flex-col gap-1">แปลง
+                  <select name="plot_code" defaultValue={String(lead.plot_code)} className={`min-h-11 rounded-md border px-3 ${lead.plot_code ? "border-slate-300" : "border-dashed border-brand-400 bg-brand-50"}`}>
+                    <option value="">ยังไม่เลือกแปลง</option>
+                    {plots.filter((p) => p.sale_status === "available" || p.code === lead.plot_code).map((p) => <option key={p.id} value={String(p.code)}>แปลง {String(p.code)}{p.sale_status === "available" ? " · ว่าง" : ""}</option>)}
+                  </select>
+                  {!!lead.plot_code && <Link href={`/plots?plot=${lead.plot_code}`} className="text-xs font-medium text-brand-700 underline">ดูแปลง {String(lead.plot_code)} ในผัง</Link>}
+                </label>
+              )}
+              <label className="flex flex-col gap-1 sm:col-span-2">หมายเหตุเกี่ยวกับลูกค้า<textarea name="note" rows={2} maxLength={1000} defaultValue={String(lead.note)} placeholder="เช่น สนใจบ้านมุม มีลูก 2 คน งบไม่เกิน 3 ล้าน" className="rounded-md border border-slate-300 p-3" /></label>
+            </div>
             <details className="group rounded-md border border-slate-200" open={!canEdit}>
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 [&::-webkit-details-marker]:hidden">
-                <span><b>ข้อมูลลูกค้า</b> <span className="text-xs text-slate-600">{[String(lead.phone), S.CHANNEL_LABEL[lead.channel as S.Channel], lead.plot_code ? `แปลง ${lead.plot_code}` : "", `ดูแลโดย ${String(lead.owner_email).split("@")[0]}`].filter(Boolean).join(" · ")}</span></span>
+                <span><b>ชื่อ ช่องทาง ผู้ดูแล</b> <span className="text-xs text-slate-600">{[S.CHANNEL_LABEL[lead.channel as S.Channel], `ดูแลโดย ${String(lead.owner_email).split("@")[0]}`].filter(Boolean).join(" · ")}</span></span>
                 <span aria-hidden="true" className="text-slate-500 group-open:rotate-180">▾</span>
               </summary>
               <div className="grid grid-cols-1 gap-3 border-t border-slate-200 p-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1">ชื่อ<input name="name" required defaultValue={String(lead.name)} className="min-h-11 rounded-md border border-slate-300 px-3" /></label>
-                <label className="flex flex-col gap-1">เบอร์โทร<input name="phone" inputMode="tel" defaultValue={String(lead.phone)} className="min-h-11 rounded-md border border-slate-300 px-3" /></label>
                 <label className="flex flex-col gap-1">ช่องทาง
                   <select name="channel" defaultValue={String(lead.channel)} className="min-h-11 rounded-md border border-slate-300 px-3">
                     {S.CHANNELS.map((c) => <option key={c} value={c}>{S.CHANNEL_LABEL[c]}</option>)}
                   </select>
                 </label>
-{ctx.project.kind !== "builder" && (                <label className="flex flex-col gap-1">แปลง
-                  <select name="plot_code" defaultValue={String(lead.plot_code)} className="min-h-11 rounded-md border border-slate-300 px-3">
-                    <option value="">ยังไม่เลือก</option>
-                    {plots.map((p) => <option key={p.id} value={String(p.code)}>{String(p.code)} · {S.SALE_LABEL[p.sale_status as S.SaleStatus]}</option>)}
-                  </select>
-                </label>)}
                 <label className="flex flex-col gap-1">ผู้ดูแล
                   <select name="owner_email" defaultValue={String(lead.owner_email)} className="min-h-11 rounded-md border border-slate-300 px-3">
                     {!members.some((m) => m.email === lead.owner_email) && <option value={String(lead.owner_email)}>{String(lead.owner_email) || "ไม่ระบุ"}</option>}
                     {members.map((m) => <option key={m.email} value={m.email}>{m.email}</option>)}
                   </select>
                 </label>
-                <label className="flex flex-col gap-1 sm:col-span-2">หมายเหตุเกี่ยวกับลูกค้า<textarea name="note" rows={2} maxLength={1000} defaultValue={String(lead.note)} className="rounded-md border border-slate-300 p-3" /></label>
               </div>
             </details>
             {canEdit && <button className="min-h-12 rounded-md bg-brand-600 px-4 text-base font-semibold text-white hover:bg-brand-700">บันทึก</button>}
