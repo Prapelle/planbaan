@@ -8,6 +8,7 @@ import { back, errMsg, fv } from "@/lib/form";
 import { canEditData } from "@/lib/roles";
 import * as S from "@/lib/sales";
 import * as L from "@/lib/loans";
+import { AutoSubmitSelect } from "@/components/AutoSubmitSelect";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,16 @@ async function calledAction(f: FormData) {
   try { await S.logContact(ctx.db, id, fv(f, "note") || "โทรแล้ว", ctx.email); } catch (e) { back("/leads", { error: errMsg(e) }); }
   revalidatePath("/leads");
   back(`/leads${fv(f, "back")}`, { msg: `บันทึกการโทรหา ${fv(f, "name")} แล้ว` });
+}
+
+/** การ์ดลูกค้า: เลือก/เปลี่ยนแปลงจากบอร์ดได้เลย (กติกาเดียวกับหน้ารายละเอียด) */
+async function plotAction(f: FormData) {
+  "use server";
+  const id = fv(f, "id");
+  const ctx = await guardEdit(`/leads/${id}`);
+  try { await S.updateLead(ctx.db, id, { plotCode: fv(f, "plot_code") }, ctx.email, { requirePlot: ctx.project.kind !== "builder" }); } catch (e) { back(`/leads${fv(f, "back")}`, { error: errMsg(e) }); }
+  revalidatePath("/leads");
+  back(`/leads${fv(f, "back")}`, { msg: fv(f, "plot_code") ? `${fv(f, "name")} เลือกแปลง ${fv(f, "plot_code")} แล้ว` : `ล้างแปลงของ ${fv(f, "name")} แล้ว` });
 }
 
 async function moveAction(f: FormData) {
@@ -152,7 +163,19 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                   return (
                     <article key={l.id} className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 text-sm">
                       <Link href={`/leads/${l.id}`} className="font-semibold text-slate-900 underline-offset-2 hover:underline">{String(l.name)}</Link>
-                      <span className="text-xs text-slate-600">{S.CHANNEL_LABEL[l.channel as S.Channel] ?? String(l.channel)}{ctx.project.kind === "builder" ? "" : ` · ${String(l.plot_code) || "ยังไม่เลือกแปลง"}`}</span>
+                      <span className="text-xs text-slate-600">{S.CHANNEL_LABEL[l.channel as S.Channel] ?? String(l.channel)}{ctx.project.kind === "builder" || (canEdit && !S.isClosed(stage)) ? "" : ` · ${String(l.plot_code) || "ยังไม่เลือกแปลง"}`}</span>
+                      {ctx.project.kind !== "builder" && canEdit && !S.isClosed(stage) && (
+                        <form action={plotAction}>
+                          <input type="hidden" name="id" value={l.id} /><input type="hidden" name="name" value={String(l.name)} />
+                          <input type="hidden" name="back" value={keepQs(query ? {} : { stage })} />
+                          <label className="sr-only" htmlFor={`plot-${l.id}`}>แปลงของ {String(l.name)}</label>
+                          <AutoSubmitSelect id={`plot-${l.id}`} name="plot_code" defaultValue={String(l.plot_code)}
+                            className={`min-h-10 w-full rounded-md border px-2 text-xs md:min-h-8 ${l.plot_code ? "border-slate-300 bg-white" : "border-dashed border-brand-400 bg-brand-50 text-brand-700"}`}>
+                            <option value="">{l.plot_code ? "— ไม่เลือกแปลง —" : "+ เลือกแปลง"}</option>
+                            {plots.filter((p) => p.sale_status === "available" || p.code === l.plot_code).map((p) => <option key={p.id} value={String(p.code)}>แปลง {String(p.code)}</option>)}
+                          </AutoSubmitSelect>
+                        </form>
+                      )}
                       <span className="text-xs text-slate-600">ดูแลโดย {nameOf(l.owner_email)}{l.phone ? ` · ${String(l.phone)}` : ""}</span>
                       {stage === "lost" && !!l.lost_reason && <span className="text-xs text-slate-700">{S.lostLabels(ctx.project.kind)[l.lost_reason as S.LostReason] ?? ""}</span>}
                       {stale && <span className="text-xs font-semibold text-red-700">ค้าง {S.daysSince(String(l.last_contact_at), now)} วัน</span>}
